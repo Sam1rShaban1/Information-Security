@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CipherLab — Information Security Final Project 2026</title>
+<style>
+/* ── MODERN DESIGN SYSTEM ───────────────────────────────────────────────── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f8f9fa;
+  --bg-elevated: #ffffff;
+  --fg: #1a1d21;
+  --fg-muted: #6b7280;
+  --fg-subtle: #9ca3af;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-light: #dbeafe;
+  --accent: #059669;
+  --accent-light: #d1fae5;
+  --danger: #dc2626;
+  --danger-light: #fee2e2;
+  --warning: #d97706;
+  --warning-light: #fef3c7;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-lg: 12px;
+  --transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --bg-elevated: #1e293b;
+    --fg: #f1f5f9;
+    --fg-muted: #94a3b8;
+    --fg-subtle: #64748b;
+    --primary: #3b82f6;
+    --primary-hover: #60a5fa;
+    --primary-light: #1e3a5f;
+    --accent: #10b981;
+    --accent-light: #064e3b;
+    --danger: #ef4444;
+    --danger-light: #7f1d1d;
+    --warning: #f59e0b;
+    --warning-light: #78350f;
+    --border: #334155;
+    --border-strong: #475569;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+    --shadow: 0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.3);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,0.4), 0 4px 6px rgba(0,0,0,0.3);
+  }
+}
+
+body {
+  background: var(--bg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--fg);
+  margin: 0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Page frame — full screen */
+.page-frame {
+  background: var(--bg);
+  max-width: none;
+  width: 100vw;
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Section eyebrow */
+.section-eyebrow {
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: var(--shadow-sm);
+}
+
+.section-eyebrow h1 {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--fg);
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+/* Single column layout */
+.page-body {
+  display: block;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.right-col {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  overflow-y: auto;
+  height: 100%;
+  padding: 24px;
+}
+
+/* CTA panel */
+.cta-panel {
+  background: linear-gradient(135deg, var(--primary) 0%, #1d4ed8 100%);
+  color: white;
+  padding: 20px;
+  position: sticky;
+  top: 104px;
+  z-index: 30;
+  box-shadow: var(--shadow);
+}
+
+.cta-panel p {
+  font-size: 14px;
+  line-height: 1.6;
+  opacity: 0.95;
+}
+
+.cta-panel strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* Cards */
+.card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.card-title {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
+  text-transform: none;
+}
+
+.card-title small {
+  font-weight: 400;
+  color: var(--fg-muted);
+  font-size: 12px;
+  margin-left: 8px;
+}
+
+.card-body {
+  padding: 16px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--fg);
+}
+
+
+
+
+
+/* Tab nav strip */
+.tab-nav {
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 8px 8px 4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+.tab-nav::-webkit-scrollbar { height: 6px; }
+.tab-nav::-webkit-scrollbar-track { background: transparent; }
+.tab-nav::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+.tab-btn {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  padding: 8px 14px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition);
+}
+
+.tab-btn:hover {
+  background: var(--border);
+  color: var(--fg);
+}
+
+.tab-btn.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.tab-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Tab content */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Form elements */
+label {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg);
+  margin-bottom: 6px;
+}
+
+textarea, input[type="text"], input[type="number"], input[type="password"], input[type="email"] {
+  width: 100%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  padding: 10px 12px;
+  outline: none;
+  resize: vertical;
+  min-height: 44px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+textarea { min-height: 100px; line-height: 1.6; }
+
+textarea:focus, input:focus, select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+select {
+  width: 100%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  padding: 10px 12px;
+  outline: none;
+  border-radius: var(--radius);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.field { margin-bottom: 16px; }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+
+/* Buttons */
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+
+.btn {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all var(--transition);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: var(--bg-elevated);
+  color: var(--fg);
+  border-color: var(--border);
+}
+
+.btn-secondary:hover {
+  background: var(--border);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+  border-color: var(--danger);
+}
+
+.btn-danger:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.btn-outline:hover {
+  background: var(--primary-light);
+}
+
+/* Output box */
+.output-area {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  min-height: 56px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--fg);
+  word-break: break-all;
+  line-height: 1.6;
+  position: relative;
+  transition: border-color var(--transition);
+}
+
+.output-area.has-value { color: var(--fg); }
+.output-area:focus-within { border-color: var(--primary); }
+
+.output-wrap { position: relative; }
+
+.copy-btn {
+  position: absolute; top: 8px; right: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.copy-btn:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.copy-btn:active { transform: scale(0.98); }
+
+/* Info panel */
+.info-panel {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-top: 16px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--fg);
+}
+
+.info-panel strong { 
+  font-family: var(--font-sans); 
+  font-size: 12px; 
+  font-weight: 600; 
+  color: var(--fg);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.tag {
+  display: inline-block;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: #000000;
+  color: #ffffff;
+  padding: 2px 6px;
+  margin: 2px 2px;
+  border: 1px solid #000;
+}
+
+/* Shift display */
+.shift-display {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--primary);
+  min-width: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-light);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--border);
+  outline: none;
+  margin: 8px 0;
+  border: none;
+  padding: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  background: var(--primary);
+  cursor: pointer;
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 20px; height: 20px;
+  background: var(--primary);
+  cursor: pointer;
+  border: none;
+  border-radius: 50%;
+}
+
+.slider-row { display: flex; align-items: center; gap: 12px; }
+
+/* Vis chars */
+.vis-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; font-family: var(--font-sans); font-size: 12px; }
+.vis-char { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--border); font-weight: 600; font-size: 12px; background: var(--bg-elevated); border-radius: var(--radius-sm); color: var(--fg); font-family: var(--font-mono); }
+.vis-char.plain { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+.vis-char.cipher-c { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+.vis-char.arrow { border: none; background: none; font-size: 12px; color: var(--fg-muted); width: auto; }
+.vis-char.space { background: var(--border); color: var(--fg-subtle); font-size: 10px; }
+
+/* Strength bar */
+.strength-bar { height: 6px; background: var(--border); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.strength-fill { height: 100%; border-radius: 3px; transition: width 0.3s var(--transition), background-color var(--transition); }
+.strength-fill.strength-weak { background: var(--danger); }
+.strength-fill.strength-medium { background: var(--warning); }
+.strength-fill.strength-strong { background: var(--accent); }
+
+/* Hash rows */
+.hash-result-row {
+  display: flex; align-items: stretch;
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: var(--radius);
+  overflow: hidden;
+  font-family: var(--font-sans);
+}
+.hash-result-row:first-child { border-top: 1px solid var(--border); }
+.hash-algo-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--bg);
+  color: var(--fg);
+  border-right: 1px solid var(--border);
+  padding: 12px 14px;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  min-width: 90px;
+  gap: 4px;
+}
+.hash-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg);
+  background: var(--bg);
+  padding: 12px 14px;
+  flex: 1;
+  word-break: break-all;
+  line-height: 1.5;
+}
+.hash-copy-btn {
+  background: transparent;
+  border: none;
+  border-left: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 12px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition);
+}
+.hash-copy-btn:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.hash-bits-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.hash-bit-chip {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--fg);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.hash-bit-chip:hover { background: var(--border); }
+.hash-bit-chip.active-chip { background: var(--primary); color: white; border-color: var(--primary); }
+
+.compare-match { color: var(--accent); font-family: var(--font-sans); font-weight: 600; font-size: 13px; }
+.compare-no { color: var(--danger); font-family: var(--font-sans); font-weight: 600; font-size: 13px; }
+
+.avalanche-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+.avalanche-fill { height: 100%; background: var(--primary); border-radius: 4px; transition: width 0.5s var(--transition); }
+
+/* Brute force rows */
+.brute-row {
+  display: flex; gap: 12px; align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-top: none;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  background: var(--bg-elevated);
+  transition: all var(--transition);
+}
+.brute-row:first-child { border-top: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; }
+.brute-row:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.brute-row.highlight { background: var(--warning-light); border-color: var(--warning); }
+.brute-row:hover:not(.highlight) { background: var(--bg); }
+.brute-shift { font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--fg-muted); min-width: 56px; text-transform: uppercase; }
+.brute-text { flex: 1; word-break: break-all; font-family: var(--font-mono); }
+.brute-row.highlight .brute-text { font-weight: 600; color: var(--fg); }
+
+/* Frequency bars */
+.freq-bar-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.freq-bar-row { display: flex; align-items: center; gap: 10px; font-family: var(--font-sans); font-size: 12px; }
+.freq-letter { font-family: var(--font-mono); font-weight: 600; min-width: 24px; font-size: 13px; color: var(--fg); }
+.freq-bar-bg { flex: 1; background: var(--border); border-radius: 4px; height: 8px; overflow: hidden; }
+.freq-bar-fill { height: 100%; background: var(--primary); border-radius: 4px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: left; }
+.freq-count { color: var(--fg-muted); min-width: 36px; text-align: right; font-size: 11px; font-family: var(--font-mono); }
+
+/* Password meter */
+.pw-score-ring { display: flex; align-items: flex-start; gap: 24px; margin-bottom: 16px; }
+.pw-ring { width: 72px; height: 72px; flex-shrink: 0; }
+.pw-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
+.pw-check { display: flex; align-items: center; gap: 8px; font-family: var(--font-sans); font-size: 13px; color: var(--fg-muted); transition: color var(--transition); }
+.pw-check.pass { color: var(--accent); font-weight: 500; }
+.pw-check-dot { width: 10px; height: 10px; border: 2px solid var(--border); background: transparent; flex-shrink: 0; border-radius: 2px; transition: all var(--transition); }
+.pw-check.pass .pw-check-dot { background: var(--accent); border-color: var(--accent); }
+.crack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 16px; }
+.crack-chip { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; transition: all var(--transition); }
+.crack-chip:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: var(--border-strong); }
+.crack-chip .cc-label { font-family: var(--font-sans); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; color: var(--fg-muted); }
+.crack-chip .cc-val { font-family: var(--font-sans); font-size: 16px; font-weight: 700; color: var(--danger); }
+
+/* RSA key box */
+.rsa-key-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg);
+  word-break: break-all;
+  line-height: 1.6;
+  max-height: 120px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+
+/* Error message */
+.error-msg { color: var(--danger); font-family: var(--font-sans); font-size: 12px; font-weight: 500; margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+
+.tag {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--primary-light);
+  color: var(--primary);
+  padding: 3px 8px;
+  margin: 3px 4px 3px 0;
+  border-radius: var(--radius-sm);
+}
+
+/* Section divider */
+.section-divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+/* Footer */
+.footer-band {
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding: 12px 24px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--fg-subtle);
+  text-align: center;
+  flex-shrink: 0;
+}
+.footer-band a { color: var(--primary); text-decoration: none; }
+.footer-band a:hover { text-decoration: underline; }
+
+/* NEW badge */
+.new-badge {
+  background: var(--primary);
+  color: white;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  display: inline-block;
+  margin-left: 8px;
+}
+
+/* Modern scrollbars */
+.right-col::-webkit-scrollbar { width: 8px; }
+.right-col::-webkit-scrollbar-track { background: var(--bg); }
+.right-col::-webkit-scrollbar-thumb { background: var(--border-strong); border: none; border-radius: 4px; }
+.right-col::-webkit-scrollbar-thumb:hover { background: var(--fg-subtle); }
+
+/* Focus states */
+*:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Smooth scroll */
+html { scroll-behavior: smooth; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .tab-nav { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tab-btn { flex-shrink: 0; }
+}
+
+@media (max-width: 700px) {
+  .card-header { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .card-title small { font-size: 11px; margin-left: 0; }
+  .concepts-grid, .crack-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .hash-bits-row { gap: 6px; }
+  .hash-bit-chip { font-size: 10px; padding: 4px 8px; }
+}
+
+@media (max-width: 600px) {
+  .section-eyebrow { padding: 12px 16px; }
+  .section-eyebrow h1 { font-size: 18px; }
+  .cta-panel { position: static; top: auto; box-shadow: none; border-radius: 0; border-left: 4px solid var(--primary); }
+  .card-body { padding: 14px 16px; }
+  .row { grid-template-columns: 1fr; gap: 12px; }
+  .field { margin-bottom: 12px; }
+  .btn-row { gap: 8px; }
+  .btn { padding: 12px 18px; font-size: 14px; min-height: 48px; }
+  .tab-btn { font-size: 12px; padding: 10px 14px; }
+  .concepts-grid, .crack-grid { grid-template-columns: 1fr; }
+  .freq-bar-row { flex-wrap: wrap; }
+  .pw-score-ring { flex-direction: column; gap: 16px; align-items: center; text-align: center; }
+  .pw-ring { width: 64px; height: 64px; }
+  .pw-checks { grid-template-columns: 1fr; }
+  .hash-algo-label { min-width: 70px; padding: 10px 12px; font-size: 10px; }
+  .hash-value { font-size: 11px; padding: 10px 12px; }
+  .hash-copy-btn { padding: 10px 12px; font-size: 10px; }
+  .avalanche-bar { height: 10px; }
+  .brute-row { font-size: 13px; padding: 10px 12px; }
+  .brute-shift { min-width: 56px; font-size: 11px; }
+  .rsa-key-box { font-size: 11px; max-height: 100px; }
+  .tab-nav { position: fixed; bottom: 0; top: auto; left: 0; right: 0; z-index: 100; border-top: 1px solid var(--border); border-bottom: none; background: var(--bg-elevated); padding: 8px; box-shadow: 0 -4px 12px rgba(0,0,0,0.1); }
+  .right-col { padding-bottom: 80px; }
+}
+
+@media (max-width: 400px) {
+  body { font-size: 13px; }
+  .section-eyebrow h1 { font-size: 16px; }
+  .card-body { padding: 12px; }
+  .info-panel { padding: 12px; font-size: 12px; }
+  textarea, input[type="text"], input[type="number"], input[type="password"], select { font-size: 14px; padding: 10px 12px; }
+  .btn { padding: 10px 14px; font-size: 13px; }
+  .tab-btn { padding: 8px 10px; font-size: 11px; }
+  .pw-ring { width: 56px; height: 56px; }
+  .shift-display { font-size: 16px; min-width: 28px; }
+  .vis-char { width: 28px; height: 28px; font-size: 11px; }
+  .output-area { font-size: 12px; padding: 10px 12px; }
+  .copy-btn { font-size: 10px; padding: 5px 8px; top: 6px; right: 6px; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="page-frame">
+
+  <!-- SECTION EYEBROW -->
+  <div class="section-eyebrow">
+    <h1>Cryptography &amp; Security Tools</h1>
+  </div>
+
+  <!-- PAGE BODY -->
+  <div class="page-body">
+
+    <div class="right-col">
+      <!-- ABOUT BANNER -->
+      <div class="card" style="margin-bottom: 16px; background: var(--primary-light); border-color: var(--primary);">
+        <div class="card-body" style="padding: 16px 20px;">
+          <strong style="color: var(--primary);">About CipherLab</strong>
+          <p style="margin-top: 8px; color: var(--fg-muted); font-size: 13px;">Explore classic and modern encryption, hash functions, brute-force attacks, frequency analysis, steganography, and RSA — all running live in your browser. No data is sent to any server.</p>
+        </div>
+      </div>
+
+      <!-- TAB NAV STRIP -->
+      <div class="tab-nav">
+        <button class="tab-btn caesar active" onclick="switchTab('caesar')">Caesar</button>
+        <button class="tab-btn vigenere" onclick="switchTab('vigenere')">Vigenère</button>
+        <button class="tab-btn aes" onclick="switchTab('aes')">AES-256</button>
+        <button class="tab-btn hash" onclick="switchTab('hash')">Hashing</button>
+        <button class="tab-btn brute" onclick="switchTab('brute')">Brute-Force</button>
+        <button class="tab-btn freq" onclick="switchTab('freq')">Freq. Analysis</button>
+        <button class="tab-btn pwcheck" onclick="switchTab('pwcheck')">Password</button>
+        <button class="tab-btn stego" onclick="switchTab('stego')">Stego</button>
+        <button class="tab-btn rsa" onclick="switchTab('rsa')">RSA</button>
+      </div>
+
+      <!-- ══ CAESAR ══════════════════════════════════════════════════════════ -->
+      <div id="tab-caesar" class="tab-content active">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Caesar Cipher</div>
+            <small>Shift substitution cipher · ~58 BC</small>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <label>Message</label>
+              <textarea id="caesar-input" placeholder="Type your message here..." oninput="caesarVisualize()"></textarea>
+            </div>
+            <div class="field">
+              <label>Shift Key: <span class="shift-display" id="shift-val">3</span></label>
+              <div class="slider-row">
+                <input type="range" min="1" max="25" value="3" id="caesar-shift" oninput="document.getElementById('shift-val').textContent=this.value; caesarVisualize()">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="caesarRun('encrypt')">🔒 Encrypt</button>
+              <button class="btn btn-secondary" onclick="caesarRun('decrypt')">🔓 Decrypt</button>
+              <button class="btn btn-secondary" onclick="clearCaesar()">✕ Clear</button>
+            </div>
+            <div class="field">
+              <label>Output</label>
+              <div class="output-wrap">
+                <div class="output-area" id="caesar-output">Result will appear here...</div>
+                <button class="copy-btn" onclick="copyText('caesar-output')">Copy</button>
+              </div>
+            </div>
+            <div id="caesar-vis" style="display:none;">
+              <label>Character Map (first 8 chars)</label>
+              <div class="vis-row" id="caesar-vis-row"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info-panel">
+          <strong>How Caesar Cipher works</strong><br>
+          Each letter is shifted by a fixed number of positions in the alphabet. With shift 3: A→D, B→E, Z→C. Used by Julius Caesar himself around 58 BC.<br><br>
+          <strong>Security concepts:</strong>
+          <span class="tag">Confidentiality</span><span class="tag">Symmetric Key</span><span class="tag">Substitution Cipher</span><span class="tag">Weak — 25 possible keys</span>
+        </div>
+      </div>
+
+      <!-- ══ VIGENÈRE ════════════════════════════════════════════════════════ -->
+      <div id="tab-vigenere" class="tab-content">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Vigenère Cipher <small>Polyalphabetic substitution · 1553</small></div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="field">
+                <label>Message</label>
+                <textarea id="vig-input" placeholder="Type your message..."></textarea>
+              </div>
+              <div class="field">
+                <label>Keyword</label>
+                <input type="text" id="vig-key" placeholder="e.g. SECRET" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z]/g,'');vigKeyInfo()">
+                <div class="strength-bar"><div class="strength-fill" id="vig-strength" style="width:0%;background:#e91d2a"></div></div>
+                <div id="vig-key-info" style="font-size:11px;color:#666;margin-top:3px;">Key length: 0</div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="vigenereRun('encrypt')">🔒 Encrypt</button>
+              <button class="btn btn-secondary" onclick="vigenereRun('decrypt')">🔓 Decrypt</button>
+              <button class="btn btn-secondary" onclick="clearVig()">✕ Clear</button>
+            </div>
+            <div id="vig-error" class="error-msg"></div>
+            <div class="field">
+              <label>Output</label>
+              <div class="output-wrap">
+                <div class="output-area" id="vig-output">Result will appear here...</div>
+                <button class="copy-btn" onclick="copyText('vig-output')">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="info-panel">
+          <strong>How Vigenère works</strong><br>
+          Uses a keyword to apply multiple Caesar shifts. "HELLO" with key "KEY" → each letter shifted by K, E, Y, K, E respectively.<br><br>
+          <strong>Security concepts:</strong>
+          <span class="tag">Polyalphabetic</span><span class="tag">Key-based</span><span class="tag">Frequency Resistance</span><span class="tag">Kasiski-breakable</span>
+        </div>
+      </div>
+
+      <!-- ══ AES ═════════════════════════════════════════════════════════════ -->
+      <div id="tab-aes" class="tab-content">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">AES-256 Encryption <span class="new-badge">MODERN</span></div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="field">
+                <label>Message</label>
+                <textarea id="aes-input" placeholder="Type your message..."></textarea>
+              </div>
+              <div class="field">
+                <label>Password / Key</label>
+                <input type="password" id="aes-key" placeholder="Strong password..." oninput="updateAesStrength()">
+                <div class="strength-bar"><div class="strength-fill" id="aes-strength" style="width:0%;background:#e91d2a"></div></div>
+                <div id="aes-strength-label" style="font-size:11px;color:#666;margin-top:3px;">Enter a password</div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="aesRun('encrypt')">🔒 Encrypt</button>
+              <button class="btn btn-secondary" onclick="aesRun('decrypt')">🔓 Decrypt</button>
+              <button class="btn btn-secondary" onclick="clearAes()">✕ Clear</button>
+            </div>
+            <div id="aes-error" class="error-msg"></div>
+            <div class="field">
+              <label>Output (Base64)</label>
+              <div class="output-wrap">
+                <div class="output-area" id="aes-output">Encrypted output will appear here...</div>
+                <button class="copy-btn" onclick="copyText('aes-output')">Copy</button>
+              </div>
+            </div>
+            <div class="concepts-grid" style="margin-top:8px;">
+              <div class="concept-chip"><div class="chip-label">Algorithm</div><div class="chip-value">AES-256-CBC</div></div>
+              <div class="concept-chip"><div class="chip-label">Key Derivation</div><div class="chip-value">PBKDF2 + SHA-256</div></div>
+              <div class="concept-chip"><div class="chip-label">Iterations</div><div class="chip-value">100,000</div></div>
+              <div class="concept-chip"><div class="chip-label">Output</div><div class="chip-value">Base64</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="info-panel">
+          <strong>How AES-256 works</strong><br>
+          Industry standard symmetric encryption. Your password is stretched via PBKDF2 (100K iterations + random salt) into a 256-bit key. AES-CBC with a random IV encrypts the message. Output is Base64-encoded.<br><br>
+          <strong>Security concepts:</strong>
+          <span class="tag">AES-256</span><span class="tag">PBKDF2</span><span class="tag">IV</span><span class="tag">Salt</span><span class="tag">Base64</span><span class="tag">Computationally Unbreakable</span>
+        </div>
+      </div>
+
+      <!-- ══ HASH ════════════════════════════════════════════════════════════ -->
+      <div id="tab-hash" class="tab-content">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Hash Generator <small>One-way functions</small></div>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <label>Input Text</label>
+              <textarea id="hash-input" placeholder="Type anything to hash..." oninput="hashRun()"></textarea>
+            </div>
+            <div class="field">
+              <label>Algorithms</label>
+              <div class="hash-bits-row">
+                <span class="hash-bit-chip active-chip" data-algo="MD5" onclick="toggleAlgo(this)">MD5 · 128-bit</span>
+                <span class="hash-bit-chip active-chip" data-algo="SHA1" onclick="toggleAlgo(this)">SHA-1 · 160-bit</span>
+                <span class="hash-bit-chip active-chip" data-algo="SHA256" onclick="toggleAlgo(this)">SHA-256 · 256-bit</span>
+                <span class="hash-bit-chip active-chip" data-algo="SHA512" onclick="toggleAlgo(this)">SHA-512 · 512-bit</span>
+                <span class="hash-bit-chip active-chip" data-algo="SHA3" onclick="toggleAlgo(this)">SHA-3 · 256-bit</span>
+              </div>
+            </div>
+            <div id="hash-results"><div style="color:#666;font-size:12px;">Type something above to generate hashes...</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Hash Comparison · Integrity Verification</div>
+          </div>
+          <div class="card-body">
+            <p style="margin-bottom:8px;font-size:13px;">Paste an expected hash to verify integrity — simulates file checksums or password storage verification.</p>
+            <div class="row">
+              <div class="field">
+                <label>Algorithm</label>
+                <select id="compare-algo">
+                  <option value="MD5">MD5</option><option value="SHA1">SHA-1</option>
+                  <option value="SHA256" selected>SHA-256</option><option value="SHA512">SHA-512</option><option value="SHA3">SHA-3</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Expected Hash</label>
+                <input type="text" id="compare-expected" placeholder="Paste hash to compare..." oninput="compareHash()">
+              </div>
+            </div>
+            <div id="compare-result" style="min-height:20px;"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Avalanche Effect Demo</div>
+          </div>
+          <div class="card-body">
+            <p style="margin-bottom:8px;font-size:13px;">A tiny change in input produces a completely different hash — a core property of cryptographic hash functions.</p>
+            <div class="row">
+              <div class="field"><label>Text A</label><input type="text" id="av-a" value="hello" oninput="avalanche()"></div>
+              <div class="field"><label>Text B</label><input type="text" id="av-b" value="hellO" oninput="avalanche()"></div>
+            </div>
+            <div id="av-result"></div>
+          </div>
+        </div>
+        <div class="info-panel">
+          <strong>What is hashing?</strong><br>
+          A hash function takes any input and produces a fixed-size fingerprint. It is one-way — you cannot reverse a hash. Even a single character change produces a completely different output (avalanche effect).<br><br>
+          <strong>Security concepts:</strong>
+          <span class="tag">One-Way Function</span><span class="tag">Integrity</span><span class="tag">Avalanche Effect</span><span class="tag">MD5 — Broken</span><span class="tag">SHA-1 — Deprecated</span><span class="tag">SHA-256/512 — Secure</span>
+        </div>
+      </div>
+
+      <!-- ══ BRUTE FORCE ═════════════════════════════════════════════════════ -->
+      <div id="tab-brute" class="tab-content">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Brute-Force Caesar Attack <span class="new-badge">ATTACK</span></div>
+          </div>
+          <div class="card-body">
+            <p style="margin-bottom:8px;font-size:13px;">Enter ciphertext and try every possible Caesar shift (1–25) at once. The highlighted row is the most likely plaintext.</p>
+            <div class="field">
+              <label>Ciphertext to crack</label>
+              <textarea id="brute-input" placeholder="Paste encrypted Caesar text here..." oninput="bruteRun()"></textarea>
+            </div>
+            <div id="brute-results" style="margin-top:8px;"><div style="color:#666;font-size:12px;">Enter ciphertext above to try all 25 shifts...</div></div>
+          </div>
+        </div>
+        <div class="info-panel">
+          <strong>Why this matters</strong><br>
+          Caesar has only 25 possible keys. An attacker can try all of them in seconds. This is why key space size is critical in cryptography.<br><br>
+          <strong>Security concepts:</strong>
+          <span class="tag">Brute-Force Attack</span><span class="tag">Key Space</span><span class="tag">Exhaustive Search</span><span class="tag">Why Caesar is Insecure</span>
+        </div>
+      </div>
+
+      <!-- ══ FREQUENCY ANALYSIS ══════════════════════════════════════════════ -->
+      <div id="tab-freq" class="tab-content">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Frequency Analysis <small>Cryptanalysis technique</small></div>
+          </div>
+          <div class="card-body">
+            <p style="margin-bottom:8px;font-size:13px;">In English, 'E' appears ~13% of the time. Analyze letter frequencies to break substitution ciphers without knowing the key.</p>
+            <div class="field">
+              <label>Text to analyze</label>
+              <textarea id="freq-input" placeholder="Paste any text or ciphertext..." oninput="freqRun()"></textarea>
+            </div>
+            <div id="freq-stats" style="display:none;margin-bottom:8px;">
+              <span style="font-size:12px;">Total letters: <strong id="freq-total">0</strong> &nbsp;|&nbsp; Unique: <strong id="freq-unique">0</strong> &nbsp;|&nbsp; Most common: <strong id="freq-top">—</strong></span>
+            </div>
+            <div id="freq-results"><div style="color:#666;font-size:12px;">Enter text above to see letter frequency distribution...</div></div>
+          </div>
+        </div>
+        <div class="info-panel">
+          <strong>How frequency analysis works</strong><br>
+          Every language has characteristic letter frequencies. English always has E, T, A, O, I as most common. By comparing ciphertext frequencies to known patterns, attackers can crack Caesar and Vigenère without the key.<br><br>
+          <strong>Security concepts:</strong>
+          <span class="tag">Frequency Analysis</span><span class="tag">Cryptanalysis</span><span class="tag">Statistical Attack</span><span class="tag">Language Patterns</span>
+        </div>
+      </div>
+
+      <!-- ══ PASSWORD ════════════════════════════════════════════════════════ -->
+      <div id="tab-pwcheck" class="tab-content">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Password Strength Analyzer</div>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <label>Password to analyze</label>
+              <input type="text" id="pw-input" placeholder="Type a password..." oninput="pwAnalyze()" autocomplete="off">
+            </div>
+            <div id="pw-meter-area" style="display:none;">
+              <div class="pw-score-ring">
+                <svg class="pw-ring" viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="24" fill="none" stroke-width="6" stroke="#cccccc"/>
+                  <circle id="pw-ring-fill" cx="32" cy="32" r="24" fill="none" stroke-width="6"
+                    stroke="#006600" stroke-linecap="square"
+                    stroke-dasharray="150.8" stroke-dashoffset="150.8"
+                    transform="rotate(-90 32 32)" style="transition:stroke-dashoffset .4s,stroke .4s;"/>
+                  <text x="32" y="36" text-anchor="middle" font-size="14" font-weight="900" fill="#000" font-family="Arial Black,sans-serif" id="pw-ring-score">0</text>
+                </svg>
+                <div class="pw-checks" id="pw-checks"></div>
+              </div>
+              <div id="pw-label" style="font-family:'Arial Black',sans-serif;font-size:16px;font-weight:900;margin-bottom:8px;"></div>
+              <div class="crack-grid" id="crack-grid"></div>
+              <div id="pw-suggestions" style="margin-top:8px;font-size:13px;font-family:Times New Roman,serif;line-height:1.6;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info-panel">
+          <strong>Why password strength matters</strong><br>
+          Weak passwords are the #1 cause of data breaches. Password length exponentially increases crack time — 8 chars vs 12 chars is the difference between hours and millennia.<br><br>
+          <strong>Security concepts:</strong>
+          <span class="tag">Authentication</span><span class="tag">Brute-Force Resistance</span><span class="tag">Entropy</span><span class="tag">Dictionary Attack</span><span class="tag">Rainbow Tables</span>
+        </div>
+      </div>
+
+      <!-- ══ STEGANOGRAPHY ═══════════════════════════════════════════════════ -->
+      <div id="tab-stego" class="tab-content">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Text Steganography <small>Hide messages in plain sight</small></div>
+          </div>
+          <div class="card-body">
+            <p style="margin-bottom:8px;font-size:13px;">Hide a secret message inside innocent-looking text using zero-width Unicode characters. The cover text looks completely normal — only the decoder reveals the hidden message.</p>
+            <div class="row">
+              <div class="field"><label>Cover Text (visible)</label><textarea id="stego-cover" placeholder="The text people will see..."></textarea></div>
+              <div class="field"><label>Secret Message (hidden)</label><textarea id="stego-secret" placeholder="The message to hide..."></textarea></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="stegoHide()">🕵️ Hide Message</button>
+              <button class="btn btn-secondary" onclick="stegoReveal()">🔍 Reveal Message</button>
+              <button class="btn btn-secondary" onclick="clearStego()">✕ Clear</button>
+            </div>
+            <div class="field" style="margin-top:8px;">
+              <label>Output / Input for Reveal</label>
+              <div class="output-wrap">
+                <textarea id="stego-output" class="output-area" style="min-height:70px;" placeholder="Steganographic output appears here..."></textarea>
+                <button class="copy-btn" onclick="copyStegoOut()">Copy</button>
+              </div>
+            </div>
+            <div id="stego-reveal-result" style="min-height:18px;font-size:13px;"></div>
+            <div id="stego-stats" style="font-size:12px;color:var(--fg-muted);margin-top:8px;"></div>
+          </div>
+        </div>
+        <div class="info-panel">
+          <strong>What is steganography?</strong><br>
+          Unlike encryption (hiding meaning), steganography hides the existence of a message entirely. This demo uses zero-width Unicode characters (U+200B, U+FEFF) to encode binary data invisibly inside text.<br><br>
+          <strong>Security concepts:</strong>
+          <span class="tag">Steganography</span><span class="tag">Covert Channel</span><span class="tag">Security Through Obscurity</span><span class="tag">Zero-Width Characters</span>
+        </div>
+      </div>
+
+      <!-- ══ RSA ═════════════════════════════════════════════════════════════ -->
+      <div id="tab-rsa" class="tab-content">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">RSA Key Pair Demo <span class="new-badge">ASYMMETRIC</span></div>
+          </div>
+          <div class="card-body">
+            <p style="margin-bottom:8px;font-size:13px;">Generate a real RSA key pair. Encrypt with the public key — only the private key can decrypt. Foundation of HTTPS, SSH, and email signing.</p>
+            <div class="btn-row" style="margin-bottom:10px;">
+              <button class="btn btn-primary" onclick="rsaGenerate()">⚙️ Generate Key Pair</button>
+              <span id="rsa-gen-status" style="font-size:12px;color:var(--fg-muted);align-self:center;"></span>
+            </div>
+            <div id="rsa-keys" style="display:none;">
+              <div class="row">
+                <div class="field">
+                  <label>Public Key (share freely)</label>
+                  <div class="rsa-key-box" id="rsa-pub-display"></div>
+                </div>
+                <div class="field">
+                  <label>Private Key ⚠ Keep Secret!</label>
+                  <div class="rsa-key-box" id="rsa-priv-display" style="color:var(--danger);"></div>
+                </div>
+              </div>
+              <div class="concepts-grid" style="margin-bottom:10px;">
+                <div class="concept-chip"><div class="chip-label">Algorithm</div><div class="chip-value">RSA-OAEP</div></div>
+                <div class="concept-chip"><div class="chip-label">Key Size</div><div class="chip-value">2048-bit</div></div>
+                <div class="concept-chip"><div class="chip-label">Hash</div><div class="chip-value">SHA-256</div></div>
+                <div class="concept-chip"><div class="chip-label">Type</div><div class="chip-value">Asymmetric</div></div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label>Plaintext (max ~190 chars)</label>
+                  <textarea id="rsa-plain" placeholder="Type a message to encrypt with the public key..."></textarea>
+                </div>
+                <div class="field">
+                  <label>Output</label>
+                  <div class="output-area" id="rsa-output" style="min-height:80px;font-size:11px;">Result will appear here...</div>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" onclick="rsaEncrypt()">🔒 Encrypt (Public Key)</button>
+                <button class="btn btn-secondary" onclick="rsaDecrypt()">🔓 Decrypt (Private Key)</button>
+              </div>
+              <div id="rsa-error" class="error-msg"></div>
+            </div>
+          </div>
+        </div>
+        <div class="info-panel">
+          <strong>How RSA works</strong><br>
+          Two mathematically linked keys — a public key (encrypt) and a private key (decrypt). Based on the difficulty of factoring large prime numbers. Anyone can encrypt with your public key, only you can decrypt with your private key.<br><br>
+          <strong>Security concepts:</strong>
+          <span class="tag">Asymmetric Encryption</span><span class="tag">Public Key Infrastructure</span><span class="tag">RSA-OAEP</span><span class="tag">Non-repudiation</span><span class="tag">Key Exchange</span>
+        </div>
+      </div>
+
+      <!-- Desktop footer -->
+      <div class="footer-band" id="desktop-footer">
+        CipherLab · Information Security Final Project 2026 · South East European University
+      </div>
+    </div><!-- /right-col -->
+  </div><!-- /page-body -->
+
+</div><!-- /page-frame -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+<script>
+// ── TAB SWITCHING ─────────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  const tabBtn = document.query.querySelector('.tab-btn.' + name);
+  if (tabBtn) tabBtn.classList.add('active');
+}
+
+// ── CAESAR ────────────────────────────────────────────────────────────────────
+function caesarShift(text, shift, decrypt) {
+  if (decrypt) shift = (26 - shift) % 26;
+  return text.split('').map(c => {
+    if (/[a-z]/.test(c)) return String.fromCharCode(((c.charCodeAt(0) - 97 + shift) % 26) + 97);
+    if (/[A-Z]/.test(c)) return String.fromCharCode(((c.charCodeAt(0) - 65 + shift) % 26) + 65);
+    return c;
+  }).join('');
+}
+function caesarRun(mode) {
+  const input = document.getElementById('caesar-input').value;
+  const shift = parseInt(document.getElementById('caesar-shift').value);
+  const output = caesarShift(input, shift, mode === 'decrypt');
+  const el = document.getElementById('caesar-output');
+  el.textContent = output || 'Enter a message above.';
+  el.className = 'output-area' + (output ? ' has-value' : '');
+}
+function caesarVisualize() {
+  const input = document.getElementById('caesar-input').value;
+  const shift = parseInt(document.getElementById('caesar-shift').value);
+  const visDiv = document.getElementById('caesar-vis');
+  const row = document.getElementById('caesar-vis-row');
+  if (!input) { visDiv.style.display = 'none'; return; }
+  visDiv.style.display = 'block';
+  row.innerHTML = input.slice(0, 8).split('').map(c => {
+    if (/[a-zA-Z]/.test(c)) {
+      const enc = caesarShift(c, shift, false);
+      return `<span class="vis-char plain">${c}</span><span class="vis-char arrow">+${shift}</span><span class="vis-char cipher-c">${enc}</span>`;
+    }
+    return `<span class="vis-char space">${c === ' ' ? 'SPC' : c}</span>`;
+  }).join('');
+}
+function clearCaesar() {
+  document.getElementById('caesar-input').value = '';
+  document.getElementById('caesar-output').textContent = 'Result will appear here...';
+  document.getElementById('caesar-output').className = 'output-area';
+  document.getElementById('caesar-vis').style.display = 'none';
+}
+
+// ── VIGENÈRE ──────────────────────────────────────────────────────────────────
+function vigKeyInfo() {
+  const len = document.getElementById('vig-key').value.length;
+  const pct = Math.min(len / 12 * 100, 100);
+  const el = document.getElementById('vig-strength');
+  el.style.width = pct + '%';
+  el.className = 'strength-fill' + (len < 4 ? ' strength-weak' : len < 8 ? ' strength-medium' : ' strength-strong');
+  document.getElementById('vig-key-info').textContent = `Key length: ${len} — ${len < 4 ? 'Too short' : len < 8 ? 'Moderate' : 'Strong'}`;
+}
+function vigenereRun(mode) {
+  const input = document.getElementById('vig-input').value;
+  const key = document.getElementById('vig-key').value.toUpperCase();
+  const errEl = document.getElementById('vig-error');
+  if (!key) { errEl.textContent = '⚠ Please enter a keyword.'; return; }
+  errEl.textContent = '';
+  let ki = 0;
+  const result = input.split('').map(c => {
+    if (/[a-zA-Z]/.test(c)) {
+      const base = c === c.toUpperCase() ? 65 : 97;
+      const kShift = key.charCodeAt(ki % key.length) - 65;
+      ki++;
+      const s = mode === 'encrypt' ? kShift : (26 - kShift) % 26;
+      return String.fromCharCode(((c.charCodeAt(0) - base + s) % 26) + base);
+    }
+    return c;
+  }).join('');
+  const el = document.getElementById('vig-output');
+  el.textContent = result || 'Enter a message above.';
+  el.className = 'output-area' + (result ? ' has-value' : '');
+}
+function clearVig() {
+  document.getElementById('vig-input').value = '';
+  document.getElementById('vig-key').value = '';
+  document.getElementById('vig-output').textContent = 'Result will appear here...';
+  document.getElementById('vig-output').className = 'output-area';
+  document.getElementById('vig-error').textContent = '';
+  document.getElementById('vig-strength').style.width = '0%';
+  document.getElementById('vig-key-info').textContent = 'Key length: 0';
+}
+
+// ── AES-256 ───────────────────────────────────────────────────────────────────
+function updateAesStrength() {
+  const pw = document.getElementById('aes-key').value;
+  const el = document.getElementById('aes-strength');
+  const lbl = document.getElementById('aes-strength-label');
+  const score = [pw.length >= 8, pw.length >= 12, /[A-Z]/.test(pw) && /[a-z]/.test(pw), /[0-9]/.test(pw), /[^a-zA-Z0-9]/.test(pw)].filter(Boolean).length;
+  el.style.width = (score / 5 * 100) + '%';
+  el.className = 'strength-fill' + (score <= 1 ? ' strength-weak' : score <= 3 ? ' strength-medium' : ' strength-strong');
+  const labels = ['Too weak','Weak','Fair','Good','Strong','Very strong'];
+  lbl.textContent = pw.length === 0 ? 'Enter a password' : labels[score];
+}
+async function aesRun(mode) {
+  const input = document.getElementById('aes-input').value;
+  const key = document.getElementById('aes-key').value;
+  const errEl = document.getElementById('aes-error');
+  const outEl = document.getElementById('aes-output');
+  if (!input || !key) { errEl.textContent = '⚠ Please enter a message and password.'; return; }
+  errEl.textContent = '';
+  try {
+    if (mode === 'encrypt') {
+      const salt = CryptoJS.lib.WordArray.random(16);
+      const iv = CryptoJS.lib.WordArray.random(16);
+      const derivedKey = CryptoJS.PBKDF2(key, salt, { keySize: 256/32, iterations: 100000, hasher: CryptoJS.algo.SHA256 });
+      const encrypted = CryptoJS.AES.encrypt(input, derivedKey, { iv, mode: CryptoJS.mode.CBC, padding: CryptoJS.pad.Pkcs7 });
+      const combined = salt.toString(CryptoJS.enc.Hex) + ':' + iv.toString(CryptoJS.enc.Hex) + ':' + encrypted.ciphertext.toString(CryptoJS.enc.Hex);
+      outEl.textContent = btoa(combined);
+      outEl.className = 'output-area has-value';
+    } else {
+      let decoded;
+      try { decoded = atob(input.trim()); } catch(e) { errEl.textContent = '⚠ Invalid input. Paste the Base64 output from encryption.'; return; }
+      const parts = decoded.split(':');
+      if (parts.length !== 3) { errEl.textContent = '⚠ Invalid encrypted format.'; return; }
+      const salt = CryptoJS.enc.Hex.parse(parts[0]);
+      const iv = CryptoJS.enc.Hex.parse(parts[1]);
+      const ciphertext = CryptoJS.enc.Hex.parse(parts[2]);
+      const derivedKey = CryptoJS.PBKDF2(key, salt, { keySize: 256/32, iterations: 100000, hasher: CryptoJS.algo.SHA256 });
+      const cipherParams = CryptoJS.lib.CipherParams.create({ ciphertext });
+      const decrypted = CryptoJS.AES.decrypt(cipherParams, derivedKey, { iv, mode: CryptoJS.mode.CBC, padding: CryptoJS.pad.Pkcs7 });
+      const result = decrypted.toString(CryptoJS.enc.Utf8);
+      if (!result) { errEl.textContent = '⚠ Decryption failed. Wrong password?'; return; }
+      outEl.textContent = result;
+      outEl.className = 'output-area has-value';
+    }
+  } catch(e) { errEl.textContent = '⚠ Error: ' + e.message; }
+}
+function clearAes() {
+  document.getElementById('aes-input').value = '';
+  document.getElementById('aes-key').value = '';
+  document.getElementById('aes-output').textContent = 'Encrypted output will appear here...';
+  document.getElementById('aes-output').className = 'output-area';
+  document.getElementById('aes-error').textContent = '';
+  document.getElementById('aes-strength').style.width = '0%';
+  document.getElementById('aes-strength-label').textContent = 'Enter a password';
+}
+
+// ── HASH GENERATOR ────────────────────────────────────────────────────────────
+const activeAlgos = new Set(['MD5','SHA1','SHA256','SHA512','SHA3']);
+function toggleAlgo(el) {
+  const algo = el.dataset.algo;
+  if (activeAlgos.has(algo)) { activeAlgos.delete(algo); el.classList.remove('active-chip'); }
+  else { activeAlgos.add(algo); el.classList.add('active-chip'); }
+  hashRun();
+}
+function computeHash(text, algo) {
+  if (!text) return '';
+  switch(algo) {
+    case 'MD5':    return CryptoJS.MD5(text).toString();
+    case 'SHA1':   return CryptoJS.SHA1(text).toString();
+    case 'SHA256': return CryptoJS.SHA256(text).toString();
+    case 'SHA512': return CryptoJS.SHA512(text).toString();
+    case 'SHA3':   return CryptoJS.SHA3(text, { outputLength: 256 }).toString();
+    default: return '';
+  }
+}
+const algoMeta = {
+  MD5:    { label:'MD5',    bits:128, status:'BROKEN',     note:'Collision attacks known' },
+  SHA1:   { label:'SHA-1',  bits:160, status:'DEPRECATED', note:'Collision found 2017' },
+  SHA256: { label:'SHA-256',bits:256, status:'SECURE',     note:'Industry standard' },
+  SHA512: { label:'SHA-512',bits:512, status:'SECURE',     note:'Used in TLS, SSH' },
+  SHA3:   { label:'SHA-3',  bits:256, status:'SECURE',     note:'NIST 2015 standard' },
+};
+const statusBg = { BROKEN:'#e91d2a', DEPRECATED:'#fcc20f', SECURE:'#006600' };
+function hashRun() {
+  const text = document.getElementById('hash-input').value;
+  const container = document.getElementById('hash-results');
+  if (!text) { container.innerHTML = '<div style="color:#666;font-size:12px;">Type something above to generate hashes...</div>'; compareHash(); avalanche(); return; }
+  const order = ['MD5','SHA1','SHA256','SHA512','SHA3'];
+  container.innerHTML = '<div>' + order.filter(a => activeAlgos.has(a)).map(algo => {
+    const hash = computeHash(text, algo);
+    const meta = algoMeta[algo];
+    return `<div class="hash-result-row">
+      <div class="hash-algo-label">
+        <span>${meta.label}</span>
+        <span style="background:${statusBg[meta.status]};color:#fff;font-size:9px;padding:1px 4px;">${meta.status}</span>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <div class="hash-value">${hash}</div>
+        <div style="font-size:11px;color:#666;padding:2px 10px 5px;font-family:Helvetica,sans-serif;">${meta.note} · ${meta.bits}b · ${hash.length} hex chars</div>
+      </div>
+      <button class="hash-copy-btn" onclick="copyHashVal('${hash}',this)">Copy</button>
+    </div>`;
+  }).join('') + '</div>';
+  compareHash(); avalanche();
+}
+function copyHashVal(hash, btn) {
+  navigator.clipboard.writeText(hash).then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1500); });
+}
+function compareHash() {
+  const text = document.getElementById('hash-input').value;
+  const expected = document.getElementById('compare-expected').value.trim().toLowerCase();
+  const algo = document.getElementById('compare-algo').value;
+  const el = document.getElementById('compare-result');
+  if (!text || !expected) { el.innerHTML = ''; return; }
+  const actual = computeHash(text, algo).toLowerCase();
+  el.innerHTML = actual === expected
+    ? '<span class="compare-match">✓ Hashes match — integrity verified</span>'
+    : '<span class="compare-no">✗ Hashes do not match</span>';
+}
+function avalanche() {
+  const a = document.getElementById('av-a').value;
+  const b = document.getElementById('av-b').value;
+  const el = document.getElementById('av-result');
+  if (!a || !b) { el.innerHTML = ''; return; }
+  const ha = computeHash(a, 'SHA256');
+  const hb = computeHash(b, 'SHA256');
+  let diff = 0;
+  for (let i = 0; i < Math.min(ha.length, hb.length); i++) if (ha[i] !== hb[i]) diff++;
+  const pct = Math.round((diff / ha.length) * 100);
+  const charDiff = [...a].filter((c, i) => c !== (b[i] || '')).length + Math.abs(a.length - b.length);
+  el.innerHTML = `<div style="font-size:13px;margin-bottom:6px;">Input differs by <strong>${charDiff} character(s)</strong> — SHA-256 output differs by <strong style="color:#e91d2a">${pct}% of hex characters</strong></div>
+    <div style="font-family:Times New Roman,serif;font-size:11px;color:#333;margin-bottom:2px;">A: ${ha.slice(0,32)}...</div>
+    <div style="font-family:Times New Roman,serif;font-size:11px;color:#333;margin-bottom:6px;">B: ${hb.slice(0,32)}...</div>
+    <div style="font-size:11px;color:#666;font-family:Helvetica,sans-serif;">Difference: ${pct}%</div>
+    <div class="avalanche-bar"><div class="avalanche-fill" style="width:${pct}%"></div></div>`;
+}
+
+// ── BRUTE FORCE ───────────────────────────────────────────────────────────────
+function bruteRun() {
+  const input = document.getElementById('brute-input').value;
+  const container = document.getElementById('brute-results');
+  if (!input.trim()) { container.innerHTML = '<div style="color:#666;font-size:12px;">Enter ciphertext above to try all 25 shifts...</div>'; return; }
+  const commonWords = ['the','and','is','in','it','of','to','a','that','was','for','on','are','with','his','they','at','be','this','from','or','had','by','not','but','have'];
+  const scoreText = t => t.toLowerCase().split(/\s+/).filter(x => commonWords.includes(x)).length;
+  const rows = [];
+  for (let s = 1; s <= 25; s++) {
+    const dec = caesarShift(input, s, true);
+    rows.push({ shift: s, text: dec, score: scoreText(dec) });
+  }
+  const maxScore = Math.max(...rows.map(r => r.score));
+  container.innerHTML = rows.map(r => {
+    const hl = r.score === maxScore && maxScore > 0 ? ' highlight' : '';
+    const likely = r.score === maxScore && maxScore > 0 ? ' ← likely plaintext' : '';
+    return `<div class="brute-row${hl}"><span class="brute-shift">Shift ${String(r.shift).padStart(2,'0')}</span><span class="brute-text">${r.text.slice(0,80)}${r.text.length>80?'...':''}</span><span style="font-size:11px;font-family:Helvetica,sans-serif;font-weight:700;white-space:nowrap;">${likely}</span></div>`;
+  }).join('');
+}
+
+// ── FREQUENCY ANALYSIS ────────────────────────────────────────────────────────
+const engFreq = {a:8.2,b:1.5,c:2.8,d:4.3,e:13,f:2.2,g:2,h:6.1,i:7,j:0.15,k:0.77,l:4,m:2.4,n:6.7,o:7.5,p:1.9,q:0.1,r:6,s:6.3,t:9.1,u:2.8,v:0.98,w:2.4,x:0.15,y:2,z:0.07};
+function freqRun() {
+  const input = document.getElementById('freq-input').value.toLowerCase();
+  const container = document.getElementById('freq-results');
+  const stats = document.getElementById('freq-stats');
+  const letters = input.match(/[a-z]/g) || [];
+  if (!letters.length) { container.innerHTML = '<div style="color:#666;font-size:12px;">Enter text above...</div>'; stats.style.display='none'; return; }
+  stats.style.display = 'block';
+  const counts = {};
+  letters.forEach(l => counts[l] = (counts[l]||0)+1);
+  const total = letters.length;
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('freq-total').textContent = total;
+  document.getElementById('freq-unique').textContent = sorted.length;
+  document.getElementById('freq-top').textContent = sorted[0][0].toUpperCase() + ' (' + Math.round(sorted[0][1]/total*100) + '%)';
+  const maxCount = sorted[0][1];
+  container.innerHTML = '<div class="freq-bar-wrap">' + sorted.slice(0,20).map(([l,c]) => {
+    const pct = Math.round(c/total*100);
+    const barPct = Math.round(c/maxCount*100);
+    const eng = engFreq[l] || 0;
+    const diff = pct - eng;
+    return `<div class="freq-bar-row">
+      <span class="freq-letter">${l.toUpperCase()}</span>
+      <div class="freq-bar-bg"><div class="freq-bar-fill" style="width:${barPct}%"></div></div>
+      <span class="freq-count">${pct}%</span>
+      <span style="font-size:10px;color:#666;min-width:60px;font-family:Helvetica,sans-serif;">eng:${eng}% <span style="color:${diff>2?'#e91d2a':diff<-2?'#006600':'#999'}">(${diff>=0?'+':''}${diff.toFixed(1)}%)</span></span>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+// ── PASSWORD ANALYZER ─────────────────────────────────────────────────────────
+function pwAnalyze() {
+  const pw = document.getElementById('pw-input').value;
+  const area = document.getElementById('pw-meter-area');
+  if (!pw) { area.style.display='none'; return; }
+  area.style.display = 'block';
+  const checks = [
+    { label:'8+ characters', pass: pw.length >= 8 },
+    { label:'12+ characters', pass: pw.length >= 12 },
+    { label:'Uppercase letter', pass: /[A-Z]/.test(pw) },
+    { label:'Lowercase letter', pass: /[a-z]/.test(pw) },
+    { label:'Number', pass: /[0-9]/.test(pw) },
+    { label:'Symbol (!@#...)', pass: /[^a-zA-Z0-9]/.test(pw) },
+    { label:'No common patterns', pass: !/(123|abc|password|qwerty)/i.test(pw) },
+    { label:'20+ characters', pass: pw.length >= 20 },
+  ];
+  const score = checks.filter(c=>c.pass).length;
+  const pct = Math.round(score/checks.length*100);
+  const circumference = 150.8;
+  const offset = circumference - (circumference * pct / 100);
+  const ring = document.getElementById('pw-ring-fill');
+  const colors = ['#e91d2a','#e91d2a','#cc4400','#fcc20f','#888800','#006600','#006600','#004400'];
+  ring.style.strokeDashoffset = offset;
+  ring.style.stroke = colors[score];
+  document.getElementById('pw-ring-score').textContent = score;
+  const labels = ['Very Weak','Very Weak','Weak','Fair','Moderate','Strong','Very Strong','Excellent'];
+  document.getElementById('pw-label').textContent = labels[score];
+  document.getElementById('pw-label').style.color = colors[score];
+  document.getElementById('pw-checks').innerHTML = checks.map(c=>`<div class="pw-check ${c.pass?'pass':''}"><div class="pw-check-dot"></div>${c.label}</div>`).join('');
+  let charset = 0;
+  if (/[a-z]/.test(pw)) charset += 26;
+  if (/[A-Z]/.test(pw)) charset += 26;
+  if (/[0-9]/.test(pw)) charset += 10;
+  if (/[^a-zA-Z0-9]/.test(pw)) charset += 32;
+  charset = charset || 26;
+  const combos = Math.pow(charset, pw.length);
+  const fmtTime = s => {
+    if (s < 1) return '< 1 sec'; if (s < 60) return `${Math.round(s)} secs`;
+    if (s < 3600) return `${Math.round(s/60)} mins`; if (s < 86400) return `${Math.round(s/3600)} hrs`;
+    if (s < 31536000) return `${Math.round(s/86400)} days`; if (s < 3.15e9) return `${Math.round(s/31536000)} yrs`;
+    if (s < 3.15e12) return `${(s/3.15e9).toFixed(1)}K yrs`; if (s < 3.15e15) return `${(s/3.15e12).toFixed(1)}M yrs`;
+    return `${(s/3.15e15).toFixed(1)}B yrs`;
+  };
+  document.getElementById('crack-grid').innerHTML = [
+    { label:'Online attack', speed:100, note:'100/sec' },
+    { label:'Offline hash', speed:1e10, note:'10B/sec' },
+    { label:'GPU cluster', speed:1e13, note:'10T/sec' },
+  ].map(a=>`<div class="crack-chip"><div class="cc-label">${a.label}<br>${a.note}</div><div class="cc-val">${fmtTime(combos/a.speed/2)}</div></div>`).join('');
+  const s = [];
+  if (pw.length < 12) s.push('Use 12+ characters');
+  if (!/[A-Z]/.test(pw)) s.push('Add uppercase');
+  if (!/[0-9]/.test(pw)) s.push('Add numbers');
+  if (!/[^a-zA-Z0-9]/.test(pw)) s.push('Add symbols');
+  document.getElementById('pw-suggestions').innerHTML = s.length ? '&#9654; Suggestions: ' + s.join(' &nbsp;·&nbsp; ') : '&#10003; Password meets all recommendations.';
+}
+
+// ── STEGANOGRAPHY ─────────────────────────────────────────────────────────────
+const ZW0 = '\u200B', ZW1 = '\uFEFF', ZWS = '\u200C';
+function textToBits(text) { return [...new TextEncoder().encode(text)].map(b=>b.toString(2).padStart(8,'0')).join(''); }
+function bitsToText(bits) {
+  const bytes = [];
+  for (let i=0;i<bits.length;i+=8) { if(bits.slice(i,i+8).length===8) bytes.push(parseInt(bits.slice(i,i+8),2)); }
+  return new TextDecoder().decode(new Uint8Array(bytes));
+}
+function stegoHide() {
+  const cover = document.getElementById('stego-cover').value;
+  const secret = document.getElementById('stego-secret').value;
+  const outEl = document.getElementById('stego-output');
+  if (!cover || !secret) { outEl.value='⚠ Enter both cover text and secret message.'; return; }
+  const bits = textToBits(secret);
+  const encoded = ZWS + bits.split('').map(b=>b==='0'?ZW0:ZW1).join('') + ZWS;
+  const mid = Math.floor(cover.length/2);
+  outEl.value = cover.slice(0,mid) + encoded + cover.slice(mid);
+  document.getElementById('stego-reveal-result').innerHTML = '';
+  document.getElementById('stego-stats').textContent = `Hidden ${bits.length} bits (${secret.length} chars) inside ${cover.length} visible characters.`;
+}
+function stegoReveal() {
+  const input = document.getElementById('stego-output').value;
+  const revEl = document.getElementById('stego-reveal-result');
+  const zwPattern = new RegExp(ZWS + '([' + ZW0 + ZW1 + ']+)' + ZWS);
+  const match = input.match(zwPattern);
+  if (!match) { revEl.innerHTML = '<span style="color:#e91d2a;font-family:Helvetica,sans-serif;font-size:12px;font-weight:700;">✗ No hidden message found.</span>'; return; }
+  try {
+    const decoded = bitsToText(match[1].split('').map(c=>c===ZW0?'0':'1').join(''));
+    revEl.innerHTML = `<span style="font-family:Helvetica,sans-serif;font-size:12px;font-weight:700;">✓ Hidden message: </span><strong style="font-family:Times New Roman,serif;">${decoded}</strong>`;
+  } catch(e) { revEl.innerHTML = '<span style="color:#e91d2a;">✗ Could not decode.</span>'; }
+}
+function clearStego() {
+  ['stego-cover','stego-secret','stego-output'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('stego-reveal-result').innerHTML = '';
+  document.getElementById('stego-stats').textContent = '';
+}
+function copyStegoOut() { navigator.clipboard.writeText(document.getElementById('stego-output').value); }
+
+// ── RSA ───────────────────────────────────────────────────────────────────────
+let rsaKeyPair = null;
+async function rsaGenerate() {
+  const status = document.getElementById('rsa-gen-status');
+  status.textContent = 'Generating 2048-bit key pair...';
+  try {
+    rsaKeyPair = await crypto.subtle.generateKey(
+      { name:'RSA-OAEP', modulusLength:2048, publicExponent:new Uint8Array([1,0,1]), hash:'SHA-256' },
+      true, ['encrypt','decrypt']
+    );
+    const pub = await crypto.subtle.exportKey('spki', rsaKeyPair.publicKey);
+    const priv = await crypto.subtle.exportKey('pkcs8', rsaKeyPair.privateKey);
+    const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+    document.getElementById('rsa-pub-display').textContent = '-----BEGIN PUBLIC KEY-----\n' + toB64(pub).match(/.{1,64}/g).join('\n') + '\n-----END PUBLIC KEY-----';
+    document.getElementById('rsa-priv-display').textContent = '-----BEGIN PRIVATE KEY-----\n' + toB64(priv).match(/.{1,64}/g).join('\n') + '\n-----END PRIVATE KEY-----';
+    document.getElementById('rsa-keys').style.display = 'block';
+    status.textContent = '✓ Key pair generated';
+    status.style.color = '#006600';
+  } catch(e) { status.textContent = '✗ Error: ' + e.message; status.style.color='#e91d2a'; }
+}
+async function rsaEncrypt() {
+  const plain = document.getElementById('rsa-plain').value;
+  const outEl = document.getElementById('rsa-output');
+  const errEl = document.getElementById('rsa-error');
+  errEl.textContent = '';
+  if (!rsaKeyPair) { errEl.textContent = '⚠ Generate a key pair first.'; return; }
+  if (!plain) { errEl.textContent = '⚠ Enter a message.'; return; }
+  if (plain.length > 190) { errEl.textContent = '⚠ Max ~190 characters for RSA-OAEP 2048-bit.'; return; }
+  try {
+    const ct = await crypto.subtle.encrypt({ name:'RSA-OAEP' }, rsaKeyPair.publicKey, new TextEncoder().encode(plain));
+    outEl.textContent = btoa(String.fromCharCode(...new Uint8Array(ct)));
+    outEl.className = 'output-area has-value';
+  } catch(e) { errEl.textContent = '✗ Encryption failed: ' + e.message; }
+}
+async function rsaDecrypt() {
+  const ct = document.getElementById('rsa-output').textContent;
+  const errEl = document.getElementById('rsa-error');
+  errEl.textContent = '';
+  if (!rsaKeyPair) { errEl.textContent = '⚠ Generate a key pair first.'; return; }
+  if (!ct || ct.includes('Result')) { errEl.textContent = '⚠ Encrypt a message first.'; return; }
+  try {
+    const ctBytes = Uint8Array.from(atob(ct), c=>c.charCodeAt(0));
+    const plain = await crypto.subtle.decrypt({ name:'RSA-OAEP' }, rsaKeyPair.privateKey, ctBytes);
+    document.getElementById('rsa-output').textContent = new TextDecoder().decode(plain);
+  } catch(e) { errEl.textContent = '✗ Decryption failed: ' + e.message; }
+}
+
+// ── COPY ──────────────────────────────────────────────────────────────────────
+function copyText(id) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const wrap = document.getElementById(id).closest('.output-wrap');
+    if (wrap) {
+      const btn = wrap.querySelector('.copy-btn');
+      if (btn) { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 1500); }
+    }
+  });
+}
+</script>
+</body>
+</html>
